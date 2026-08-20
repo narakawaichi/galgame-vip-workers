@@ -1,0 +1,9 @@
+# Copy this file to .dev.vars for `pnpm cf:dev`. Do not commit .dev.vars.
+# Values here are examples only. Generate unique production secrets with
+# `openssl rand -hex 32` or an equivalent secure generator.
+
+SITE_URL="http://127.0.0.1:8787"
+NEXT_PUBLIC_SITE_URL="http://127.0.0.1:8787"
+SHIORI_JWT_SECRET="replace-with-a-random-secret-at-least-32-characters-long"
+SHIORI_KMS_KEY="replace-with-a-64-character-hex-key-before-production"
+TRUST_PROXY_HEADERS="false"

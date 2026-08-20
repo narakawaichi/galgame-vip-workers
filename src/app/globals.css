@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Core color tokens retained from the reference project. */
+:root {
+  --background: 44 55% 97%;
+  --foreground: 250 24% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 250 24% 18%;
+  --primary: 257 41% 57%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 108 27% 51%;
+  --secondary-foreground: 0 0% 100%;
+  --accent: 347 58% 70%;
+  --accent-foreground: 250 24% 18%;
+  --destructive: 0 64% 56%;
+  --destructive-foreground: 0 0% 100%;
+  --muted: 250 22% 94%;
+  --muted-foreground: 250 12% 45%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 250 24% 18%;
+  --input: 250 22% 88%;
+  --ring: 257 41% 57%;
+  --border: 250 22% 88%;
+  --radius: 0.875rem;
+}
+
+.dark {
+  --background: 245 15% 10%;
+  --foreground: 44 30% 94%;
+  --card: 245 15% 13%;
+  --card-foreground: 44 30% 94%;
+  --primary: 257 45% 68%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 108 24% 42%;
+  --secondary-foreground: 0 0% 100%;
+  --accent: 347 45% 72%;
+  --accent-foreground: 245 15% 10%;
+  --destructive: 0 58% 52%;
+  --destructive-foreground: 0 0% 100%;
+  --muted: 245 13% 18%;
+  --muted-foreground: 44 18% 68%;
+  --popover: 245 15% 13%;
+  --popover-foreground: 44 30% 94%;
+  --input: 245 13% 22%;
+  --ring: 257 45% 68%;
+  --border: 245 13% 22%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Radix and the custom full-screen overlays lock body scrolling. Reserve
+       the scrollbar lane up front so opening a dialog does not shift the page. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /*
+   * Radix Dialog/Sheet uses react-remove-scroll. On platforms with a classic
+   * scrollbar that helper adds the measured scrollbar width as a body
+   * margin-right while also hiding the scrollbar. The scrollbar gutter is
+   * already reserved by the document, so applying that second compensation
+   * narrows the page by one gutter and makes the whole layout jump when a
+   * Dialog or Sheet opens. Keep the body width identical in both states.
+   */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+
+  html body[data-scroll-locked] {
+    --removed-body-scroll-bar-size: 0px !important;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-border/80 bg-card text-card-foreground shadow-[0_4px_16px_-6px_rgb(40,30,70,0.08)] transition-colors hover:border-primary/30;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center rounded-xl font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary/30;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  .btn-secondary {
+    @apply btn bg-secondary text-secondary-foreground hover:bg-secondary/90;
+  }
+
+  .btn-destructive {
+    @apply btn bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
+
+  .input-modern {
+    @apply w-full rounded-xl border border-input bg-background px-4 py-3 text-sm transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-primary/10;
+  }
+
+  .list-item {
+    @apply group flex items-center gap-4 rounded-2xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/40;
+  }
+
+  .table-row {
+    @apply flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 transition-colors hover:bg-muted/50;
+  }
+}

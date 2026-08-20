@@ -1,0 +1,50 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "galgame-vip-workers",
+  "main": "worker.ts",
+  "compatibility_date": "2026-08-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "galgame-vip",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "galgame-vip-media",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "APP_CACHE",
+      "id": "00000000000000000000000000000000",
+    },
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "ANALYTICS",
+      "dataset": "galgame_vip",
+    },
+  ],
+  "vars": {
+    "SITE_URL": "http://127.0.0.1:8787",
+    "NEXT_PUBLIC_SITE_URL": "http://127.0.0.1:8787",
+    "NEXT_TELEMETRY_DISABLED": "1",
+    "TRUST_PROXY_HEADERS": "false",
+  },
+
+  // For a custom domain, change workers_dev to false and add:
+  // "routes": [{ "pattern": "example.com", "custom_domain": true }]
+}
