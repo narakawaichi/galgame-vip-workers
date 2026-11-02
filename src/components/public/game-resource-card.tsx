@@ -125,6 +125,22 @@ export function GameResourceCard({
           </Link>
         )}
         {badge && <div className="absolute right-2 top-2">{badge}</div>}
+
+        {/* Steam 商店入口：降级成封面右下角的小徽标，不再和「下载游戏」抢按钮位置 */}
+        {resolvedSteamHref && (
+          <a
+            href={resolvedSteamHref}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            title="在 Steam 商店查看"
+            data-steam-badge
+            onClick={(event) => event.stopPropagation()}
+            className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[11px] font-medium text-white shadow ring-1 ring-white/20 backdrop-blur transition hover:bg-primary hover:text-primary-foreground"
+          >
+            <ExternalLink className="h-3 w-3" />
+            Steam
+          </a>
+        )}
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
@@ -155,23 +171,7 @@ export function GameResourceCard({
           <InfoCell Icon={Building2} label="开发商" value={studio} />
         </div>
 
-        <div className="mt-auto grid grid-cols-2 gap-2">
-          {resolvedSteamHref ? (
-            <a
-              href={resolvedSteamHref}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border/70 bg-background px-2.5 py-2 text-xs font-medium text-foreground transition hover:border-primary/45 hover:bg-primary/10 hover:text-primary"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Steam 查看
-            </a>
-          ) : (
-            <span className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border/50 bg-foreground/5 px-2.5 py-2 text-xs text-foreground/40">
-              <ExternalLink className="h-3.5 w-3.5" />
-              Steam 查看
-            </span>
-          )}
+        <div className="mt-auto grid grid-cols-1 gap-2">
           {resolvedDownloadHref ? (
             <Link
               href={resolvedDownloadHref}

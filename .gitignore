@@ -55,6 +55,8 @@ next-env.d.ts
 /data
 .wrangler/
 .open-next/
+# 本地预览用的线上数据快照（含真实内容，不进仓库）
+/.local-d1/
 .schema-validation/
 .cursor/
 /.tmp*
