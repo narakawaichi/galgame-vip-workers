@@ -109,8 +109,10 @@ export function GameResourceCard({
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="grid h-full place-items-center text-foreground/30">
-            <Gamepad2 className="h-8 w-8" />
+          // 没有封面（Steam 未收录 / 主机包 / 合集）时用品牌色占位，别留一块灰
+          <div className="flex h-full flex-col items-center justify-center gap-2 bg-[linear-gradient(135deg,#8E7ACB_0%,#B49BDB_55%,#D9C2EA_100%)]">
+            <Gamepad2 className="h-9 w-9 text-white/90" />
+            <span className="text-[11px] tracking-[0.08em] text-white/85">暂无封面</span>
           </div>
         )}
 
@@ -145,17 +147,14 @@ export function GameResourceCard({
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
         <div className="flex items-start gap-3">
-          {iconUrl ? (
+          {/* 没有方形小图标（Steam 只给横版海报，裁出来是半截字）时直接不显示，标题顶到左边 */}
+          {iconUrl && (
             <MediaImage
               src={iconUrl}
               alt={iconAlt}
               loading="lazy"
               className="mt-0.5 h-9 w-9 shrink-0 rounded-md object-cover"
             />
-          ) : (
-            <div className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-md bg-foreground/5 text-foreground/35">
-              <Gamepad2 className="h-4 w-4" />
-            </div>
           )}
           {href ? (
             <Link href={href} className="min-w-0" aria-label={title}>

@@ -225,7 +225,7 @@ function GameCard({ post, href }: { post: PostCardItem; href: string }) {
         title={post.title}
         coverUrl={post.coverUrl}
         iconUrl={post.iconUrl}
-        identifier={post.game?.steamAppId ? `AppID ${post.game.steamAppId}` : 'AppID 未填写'}
+        identifier={post.game?.steamAppId ? `AppID ${post.game.steamAppId}` : 'Steam 未收录'}
         category={
           post.category
             ? { name: post.category.name, href: `/category/${post.category.slug}` }

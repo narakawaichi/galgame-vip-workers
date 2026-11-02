@@ -164,3 +164,38 @@ Next 15.5.18 的官方支持期已过（2026-10），新装的 `@opennextjs/clou
 - 连带：正文变窄后卡片网格从「最多 4 列」改成「最多 3 列」（`masonry-grid.tsx`），
   否则 1200 / 4 = 282px 会把封面压扁。3 列约 379px。
 - 想改宽度只改 `globals.css` 那一个数字；改列数只改 `masonry-grid.tsx` 那一行。
+
+## 游戏批量导入流程（2026-11-02 定型）
+
+用户要把腾讯文档「steam游戏小全」（4653 个游戏，夸克网盘链接）搬进站点。踩过的坑与最终方案：
+
+### 数据链路
+
+1. **拉表**：`D:\资源站重要\cf-galgame\导入数据\fetch-sheet.mjs`（腾讯文档 MCP 直连，子表 `全部资源`）
+2. **去重**：`dedupe.mjs` → 4806 条并成 4653 条（合并 153 组，规则=去版本号/括号/通用后缀后同基础名，留版本号最大）
+3. **排序**：`sort-games.mjs` → `去重后-游戏优先.csv`（4098 个真游戏在前，555 个 MOD/合集包在后）
+4. **配 Steam ID**：`match-all.mjs`（3 并发，断点续跑 `done.jsonl`）→ 命中 2318/4653 = 49.8%
+   - 兜底：去尾部年份、去冒号副标题、逐级减词
+   - **扩大关键词补救**：`match-expand.mjs` 再捞 169 个（截短到 8/6/5/4 字），总计 53.5%
+   - **上限就在这**：Steam 中文名搜索索引里没有的游戏（锁区/下架/主机包/合集）怎么搜都是 0，连「传送门2」「暗黑血统3」都搜不到。换 `cc=US` 也一样。
+5. **按 ID 抓详情**：`fetch-details.mjs` → `details.jsonl`（完整 appdetails：截图、视频、系统需求、语言、分类）
+6. **生成 SQL**：`build-sql2.mjs`（用 details 的完整数据，含 `steam_raw_json` 里的截图/视频）
+7. **导入**：`wrangler d1 execute galgame-vip --remote --file=xxx.sql`
+
+### 必须知道的硬约束
+
+- **D1 不接受 `BEGIN TRANSACTION`/`COMMIT`**：SQL 文件里写这两句直接报错，去掉即可。
+- **`media_assets.r2_bucket` 是 NOT NULL**：外链图片必须写 `''`，不能写 NULL。
+- **`q()` 把空字符串当 NULL**：生成 SQL 时字符串字段要显式 `"''"`。
+- **小图标走 `game_posts.capsule_media_id`**（不是 header_media_id）；两个字段都要各自的 media 行。
+- **卡片没有方形图标就不显示**（用户 2026-11-02 定）：Steam 只给横版海报，裁成 36×36 是半截字，难看，所以留空让标题顶到左边。
+- **误匹配过滤**：Steam 名里含 DEMO/季票/原声/DLC/扩展包/支持者包 而源名没有 → 判「疑似错误」，不进导入。
+  （真实踩到：阿凡达：潘多拉边境 → 季票；阿斯卡 → 怪猎的追加武器）
+- **18+ 判定**：`required_age >= 18` 或 content_descriptors 含 Sexual Content/Nudity → `posts.nsfw=1`。
+  游客访问详情页会 404（这是站点既有的隐藏逻辑，用户认可）。
+
+### 现状
+
+- 线上已导入 20 条（有 ID + 有详情的），编号从 18 开始
+- 待导入：约 1300 个「有 ID 且有详情」的游戏，按 300 一批导
+- AppID 对照表给用户手填：`导入数据\游戏AppID表.xlsx`（黄色格子=待填）

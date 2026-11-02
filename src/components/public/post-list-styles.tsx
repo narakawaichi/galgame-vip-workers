@@ -54,7 +54,7 @@ function FixedCardGrid({ items, viewer }: { items: PostCardItem[]; viewer: Viewe
               title={p.title}
               coverUrl={p.coverUrl}
               iconUrl={p.iconUrl}
-              identifier={p.game?.steamAppId ? `AppID ${p.game.steamAppId}` : 'AppID 未填写'}
+              identifier={p.game?.steamAppId ? `AppID ${p.game.steamAppId}` : 'Steam 未收录'}
               category={
                 p.category ? { name: p.category.name, href: `/category/${p.category.slug}` } : null
               }
@@ -113,7 +113,7 @@ function CompactList({ items, viewer }: { items: PostCardItem[]; viewer: ViewerN
               title={p.title}
               coverUrl={p.coverUrl}
               iconUrl={p.iconUrl}
-              identifier={p.game?.steamAppId ? `AppID ${p.game.steamAppId}` : 'AppID 未填写'}
+              identifier={p.game?.steamAppId ? `AppID ${p.game.steamAppId}` : 'Steam 未收录'}
               category={
                 p.category ? { name: p.category.name, href: `/category/${p.category.slug}` } : null
               }
