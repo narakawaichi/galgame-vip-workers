@@ -39,7 +39,8 @@ export const DEFAULT_BLOCK_CONFIG: { [K in LayoutBlockType]: BlockConfigByType[K
   CATEGORY_SHOWCASE: {
     categorySlug: null,
     autoCount: 5,
-    perCategory: 5,
+    // 每类展示数量：与卡片网格的桌面 4 列对齐，4 个正好铺满一行（5 个会剩下孤零零 1 个）
+    perCategory: 4,
     showMoreLink: true,
     displayStyle: 'masonry',
   },

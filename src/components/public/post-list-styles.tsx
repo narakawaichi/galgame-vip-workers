@@ -46,7 +46,7 @@ export function PostList({ items, viewer, display }: Props) {
 
 function FixedCardGrid({ items, viewer }: { items: PostCardItem[]; viewer: ViewerNsfw }) {
   return (
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((p) => (
         <li key={p.id}>
           {p.type === 'GAME' ? (

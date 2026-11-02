@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Mail, LogIn, KeyRound } from 'lucide-react';
@@ -45,6 +45,14 @@ export function LoginForm({
   const [sending, setSending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [needsBootstrap, setNeedsBootstrap] = useState(false);
+  // 发码倒计时定时器：组件卸载时清理，避免空转
+  const cooldownTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (cooldownTimer.current !== null) window.clearInterval(cooldownTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -71,15 +79,16 @@ export function LoginForm({
       await apiPost('/api/auth/email-code', { email: email.trim(), purpose: 'LOGIN' });
       toast.success('验证码已发送，请查收邮箱');
       setCooldown(60);
-      const t = setInterval(() => {
+      const t = window.setInterval(() => {
         setCooldown((c) => {
           if (c <= 1) {
-            clearInterval(t);
+            window.clearInterval(t);
             return 0;
           }
           return c - 1;
         });
       }, 1000);
+      cooldownTimer.current = t;
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : '发送失败');
     } finally {

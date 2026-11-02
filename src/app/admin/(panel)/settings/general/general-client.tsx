@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Palette, Image as ImageIcon, AlignEndHorizontal, Wrench } from 'lucide-react';
+import { Palette, Image as ImageIcon, AlignEndHorizontal, Wrench, Code } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,6 +29,7 @@ export interface GeneralInitial {
   loginBgUrl: string;
   themeColor: string;
   footerText: string;
+  customHtml: string;
   icp: string;
   maintenanceMode: boolean;
   maintenanceMessage: string;
@@ -58,6 +59,7 @@ export function GeneralClient({ initial }: { initial: GeneralInitial }) {
           loginBgUrl: s.loginBgUrl || null,
           themeColor: s.themeColor,
           footerText: s.footerText || null,
+          customHtml: s.customHtml || null,
           icp: s.icp || null,
           maintenanceMode: s.maintenanceMode,
           maintenanceMessage: s.maintenanceMessage || null,
@@ -163,6 +165,27 @@ export function GeneralClient({ initial }: { initial: GeneralInitial }) {
         </Field>
         <Field label="ICP / 备案号" fullWidth>
           <Input value={s.icp} onChange={(e) => patch('icp', e.target.value)} />
+        </Field>
+      </SettingsCard>
+
+      <SettingsCard
+        title="自定义 HTML 注入"
+        Icon={Code}
+        description="粘贴任意 HTML 到前台 <body> 末尾：右下角悬浮图、公告条、统计代码（GA/百度）、客服挂件等。保存后前台约 60s 内生效。注入的 <script> 会被执行；请勿粘贴来源不明的代码。"
+      >
+        <Field
+          label="自定义 HTML"
+          hint="支持 HTML / 内联 CSS / JS。例：<a href='https://example.com' style='position:fixed;right:20px;bottom:90px;z-index:50'>点我</a>"
+          fullWidth
+        >
+          <Textarea
+            rows={6}
+            value={s.customHtml}
+            onChange={(e) => patch('customHtml', e.target.value)}
+            placeholder={'<style>/* 你的样式 */</style>\n<a href="https://example.com" style="position:fixed;right:20px;bottom:90px;z-index:50">点我</a>'}
+            className="resize-y font-mono text-xs"
+            spellCheck={false}
+          />
         </Field>
       </SettingsCard>
 

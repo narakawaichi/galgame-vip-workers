@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
       )
       .bind(...values)
       .run();
-    const created = result.meta.changes === 1;
+    const created = (result.meta.changes ?? 0) > 0;
     if (!created) return err('CONFLICT', '注册失败，请稍后重试', 409);
 
     const userAgent = getUserAgent(req);

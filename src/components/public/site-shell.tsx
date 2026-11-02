@@ -3,6 +3,7 @@ import { Header, type NotificationsBootstrap } from './header';
 import { Footer } from './footer';
 import { RouteProgress } from './route-progress';
 import { FloatingDock } from './floating-dock';
+import { CustomHtmlInject } from './custom-html-inject';
 import { MaintenancePage } from './maintenance-page';
 import { MobileBottomNav } from './mobile-bottom-nav';
 import { getMenuItems, getSitePublic } from '@/lib/site';
@@ -125,6 +126,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         />
         {/* 配置了移动端底部 nav 时，悬浮 dock 在 <lg 屏幕上往上移一格避让；>=lg 不变 */}
         <FloatingDock liftAboveMobileNav={hasMobileNav} />
+        {site.customHtml ? <CustomHtmlInject html={site.customHtml} /> : null}
         {hasMobileNav && <MobileBottomNav items={mobileMenu} />}
     </div>
   );

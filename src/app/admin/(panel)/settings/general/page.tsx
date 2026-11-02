@@ -21,6 +21,7 @@ export default async function SettingsGeneralPage() {
         loginBgUrl: cfg.loginBgUrl ?? '',
         themeColor: cfg.themeColor,
         footerText: cfg.footerText ?? '',
+        customHtml: cfg.customHtml ?? '',
         icp: cfg.icp ?? '',
         maintenanceMode: cfg.maintenanceMode,
         maintenanceMessage: cfg.maintenanceMessage ?? '',

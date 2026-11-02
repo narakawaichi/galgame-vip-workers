@@ -14,6 +14,7 @@ export interface SitePublic {
   loginBgUrl: string | null;
   themeColor: string;
   footerText: string | null;
+  customHtml: string | null;
   icp: string | null;
   enableRegister: boolean;
   enableEmailVerify: boolean;
@@ -42,6 +43,7 @@ const FALLBACK_SITE: SitePublic = {
   loginBgUrl: null,
   themeColor: '#7D66BE',
   footerText: null,
+  customHtml: null,
   icp: null,
   enableRegister: false,
   enableEmailVerify: false,
@@ -66,6 +68,7 @@ interface SiteRow {
   site_subtitle: string;
   theme_color: string;
   footer_html: string | null;
+  custom_html: string | null;
   icp: string | null;
   enable_registration: number;
   require_email_verification: number;
@@ -106,7 +109,7 @@ export const getSitePublic = cache(async (): Promise<SitePublic> => {
     const row = await db
       .prepare(
         `SELECT
-           site.site_name, site.site_subtitle, site.theme_color, site.footer_html, site.icp,
+           site.site_name, site.site_subtitle, site.theme_color, site.footer_html, site.custom_html, site.icp,
            site.enable_registration, site.require_email_verification,
            site.enable_email_code_login,
            site.steam_login_enabled,
@@ -141,6 +144,7 @@ export const getSitePublic = cache(async (): Promise<SitePublic> => {
       loginBgUrl: mediaUrl(row.login_background_key, row.login_background_public_url),
       themeColor: row.theme_color,
       footerText: row.footer_html,
+      customHtml: row.custom_html,
       icp: row.icp,
       enableRegister: toBoolean(row.enable_registration),
       enableEmailVerify: toBoolean(row.require_email_verification),

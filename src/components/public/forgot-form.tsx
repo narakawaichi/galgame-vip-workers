@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, KeyRound, ShieldCheck } from 'lucide-react';
@@ -19,6 +19,14 @@ export function ForgotForm() {
   const [submitting, setSubmitting] = useState(false);
   const [sending, setSending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  // 发码倒计时定时器：组件卸载时清理
+  const cooldownTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (cooldownTimer.current !== null) window.clearInterval(cooldownTimer.current);
+    },
+    [],
+  );
 
   async function sendCode() {
     if (!email.trim()) {
@@ -31,15 +39,16 @@ export function ForgotForm() {
       toast.success('如果邮箱已注册，验证码已发送');
       setCooldown(60);
       setStep(2);
-      const t = setInterval(() => {
+      const t = window.setInterval(() => {
         setCooldown((c) => {
           if (c <= 1) {
-            clearInterval(t);
+            window.clearInterval(t);
             return 0;
           }
           return c - 1;
         });
       }, 1000);
+      cooldownTimer.current = t;
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : '发送失败');
     } finally {

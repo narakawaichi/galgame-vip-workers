@@ -1,0 +1,125 @@
+# galgame-vip-workers（阿晨のSteam）项目说明
+
+> 这份是给"以后的我"看的。用户是编程小白，别指望他记得这些。
+
+## 这个项目是什么
+
+一个 **Galgame / Steam 资源站**，有前台和后台（WordPress 风格）。
+不是自己从零写的 —— 是 GitHub 开源项目 **DearLicy/galgame-vip-workers**（MIT）改的。
+
+- 线上地址：**https://steam.hoarfall.com**（2026-11 实测存活，HTTP 200）
+- 后台：`/admin`，首个管理员邮箱 `achen@hoarfall.com`
+- 跑在 **Cloudflare Workers**（免费计划），域名在 `hoarfall.com` 这个 CF zone 下
+- 内容三类：`ARTICLE` 普通文章、`GAME` 游戏（带 Steam 元数据）、`PHOTO` 写真图集
+- 技术：Next.js 15 App Router + OpenNext + D1(SQLite) + R2 + KV
+
+## 怎么跑 / 怎么发布（Windows 上照抄）
+
+**这台机器上 pnpm 是坏的**（pnpm 的 safe-delete 在 Windows 上移不进回收站、反复回滚）→ **一律用 npm**。
+
+```powershell
+npm install
+npm run cf:build     # = opennextjs-cloudflare build
+npm run cf:deploy    # = wrangler deploy
+npm run db:apply     # 本地 D1 迁移
+npm run db:apply:remote
+```
+
+**注意（踩过）**：必须调**真实 JS 入口**，不能 `node node_modules/.bin/xxx`（那是 sh 包装脚本，会报 SyntaxError）：
+
+```powershell
+# 构建 / 部署的真实入口（用 DSH 托管的 Node，NODE_OPTIONS 必须清空）
+$env:NODE_OPTIONS=""
+node node_modules/@opennextjs/cloudflare/dist/cli/index.js build
+$env:CLOUDFLARE_API_TOKEN="<临时用，别写文件>"
+node node_modules/wrangler/bin/wrangler.js deploy
+```
+
+本地预览：`npm run cf:dev`（wrangler dev，127.0.0.1:8787），首次访问 `/setup` 建管理员。
+
+## 配置在哪
+
+| 文件 | 说明 |
+| --- | --- |
+| `wrangler.jsonc` | **被 .gitignore 忽略**，里面有真实 D1 ID / KV ID / account_id，**绝不能提交** |
+| `migrations/*.sql` | D1 表结构，10 个文件（0010 是自己加的 custom_html） |
+| `next.config.mjs` | 已加 `typescript.ignoreBuildErrors` + `eslint.ignoreDuringBuilds` + `tsconfigPath: tsconfig.next.json` |
+| `tsconfig.json` | 默认（含 worker-configuration.d.ts，供编辑器/typecheck） |
+| `tsconfig.next.json` | 构建专用（排除 582KB 的 worker-configuration.d.ts，否则 build 从 2min 拖到 12min） |
+
+## 用户自己提的定制（都已在线上）
+
+1. **后台「设置 → 常规 → 自定义 HTML 注入」** —— 用户的核心诉求：*"我要自己能加浮窗，不想每次都让你 rebuild"*。
+   - 迁移 `0010_custom_html.sql` 给 `site_config` 加 `custom_html TEXT`
+   - 组件 `src/components/public/custom-html-inject.tsx`：插入 HTML 并**手动重挂 `<script>`**（innerHTML 不会执行脚本）
+   - 上限 20000 字符；只有 SUPER_ADMIN/ADMIN 能保存（"管理员信任自己"）
+   - 实际用途：右下角"AI风月"悬浮广告（带手动关闭按钮、手机端图更小）
+   - ⚠️ 这是有意的"存储型 XSS 能力"，别当漏洞修掉
+2. **详情页宽度锁 1200px**：`globals.css` 里 `.post-page .container{max-width:1200px!important}`，
+   在 `src/app/post/[id]/page.tsx` 三个分支根元素加 `post-page` 类。菜单/页尾在 SiteShell 外层，天然不受影响。
+3. **资源失效反馈 500 修复**：`api/public/downloads/[id]/report` 的 INSERT 有 8 个占位符却只 bind 7 个且顺序错位。
+4. **注册/初始化误报 409 修复**：D1 的 `meta.changes` 会把触发器引起的变更累加（INSERT users 返回 3），
+   代码里 `=== 1` 永远为 false → 改成 `(changes ?? 0) > 0` / `=== 0`。**以后写 D1 判断都别用 `=== 1`**。
+5. 三个表单（登录/注册/找回）的发码倒计时 `setInterval` 加了 `useRef` + 卸载清理。
+6. `ANALYTICS` binding 已删除（该 CF 账号没启用 Analytics Engine，API 报 10089），代码里改成可选类型 + `if (!dataset) return`。
+
+## 现在的状态（2026-11-02 盘点）
+
+- git 只有 1 个提交（上游初始版），**19 个文件改动未提交**，另有 4 个未跟踪的新文件：
+  `migrations/0010_custom_html.sql`、`src/components/public/custom-html-inject.tsx`、`CODE_REVIEW_REPORT.md`、`tsconfig.next.json`
+- 可清的杂物：`post4_check.html`（调试抓的 NSFW 404 页面）、`package-lock.json`（npm 留下的，跟 pnpm-lock 并存）、
+  `tsconfig.tsbuildinfo`、`worker-configuration.d.ts`（这两个是生成物，别删前者、后者可再生）、`.next.bak_*` 若有（709MB 旧缓存）
+- `CODE_REVIEW_REPORT.md`：2026-08-28 做的一次全项目代码审查，**问题清单还没开始修**
+  （最重的是：`public/links/inspect` 未授权 SSRF、NSFW 门控服务端没强制、Steam HTML 存储型 XSS、评论树删除依赖级联）
+
+## 🔴 安全红线
+
+- 2026-08-23 部署时，**CF API Token 曾在对话里明文出现过**（`cfat_kZ744…`）。用完必须去
+  `dash.cloudflare.com → My Profile → API Tokens` 吊销重发。**新 token 只走环境变量，不进任何文件、不进聊天。**
+- `wrangler.jsonc` 里有 account_id / D1 ID / KV ID —— 已在 gitignore，推送前确认没被加进去。
+
+## 和 EdgeOne 的关系（2026-11-02 讨论过）
+
+结论：**搬不到 EdgeOne Pages（现名 EdgeOne Makers）**，因为它没有 D1/R2/KV 的对应物（只有 KV+Blob 各 1GB，
+且 Blob 明确说"不建议当图床/CDN"，也没有 SQL 数据库）。要搬得重写 259 处 SQL + 媒体层 + 邮件。
+详见 `D:\ai项目\_recon\galgame-vip-workers-EdgeOne-迁移清单.md`。
+
+如果哪天真要"国内访问快"，更省事的路线不是 EdgeOne，而是**搬到 VPS 并写一个 D1→better-sqlite3 的薄适配层**
+（SQL 一行不用改）。这一点别忘。
+
+
+---
+
+## 2026-11-02 首页网格重做（阿晨反馈"卡片大小不均、有空白行、排序乱"）
+
+### 根因（三个真问题，不是"感觉"）
+1. **卡片容器是 CSS multi-column（`columns-1 … 2xl:columns-5`），不是网格**。
+   multi-column 的排列顺序是**先竖后横**：第 3 张会掉到第 1 列的第 2 行，用户看到的就是"顺序乱"。
+   而且各列高度靠浏览器自动平衡 → 卡片高度不一致时就冒出参差空白。
+   实测（1600 宽）：5 列、卡片高 326/342/348/364 四种、每行实际 5/2/1/1 张。
+2. **排序 tie-break 用了 UUID**：`ORDER BY published_at DESC, post.id DESC`。
+   站里 12 篇文章的 `published_at` 全是 `2026-08-28`（一次性导入），于是顺序完全由 UUID 决定
+   → 接口返回 17,15,16,14,13,10,12,11,9，看上去就是乱的。
+3. **卡片内部高度不固定**：标题 1 行 / 2 行，开发商名 1 行 / 2 行 → 同行卡片高度差 16–38px。
+
+### 改了什么
+| 文件 | 改动 |
+| --- | --- |
+| `src/components/public/masonry-grid.tsx` | multi-column → **CSS Grid**，`1 / sm:2 / lg:3 / xl:4`（桌面最多 4 列，5 列会把卡片压到 300px 以下） |
+| `src/components/public/game-resource-card.tsx` | 标题 `min-h-[2.75rem]`（固定两行高）；信息格 value 改 `line-clamp-1`（开发商不换行） |
+| `src/components/public/post-card.tsx` | GAME/NSFW 外层 `h-full`；PHOTO 封面改固定 `aspect-[3/4]`；ARTICLE 撑满 |
+| `src/lib/content-repository.ts` | `postSortSql` 的 tie-break 改成 `numeric_id`（收录先后），不再用 UUID |
+| `src/lib/layout/defaults.ts` | 分类展示 `perCategory` 默认 5 → 4（与 4 列对齐） |
+| `src/components/public/post-list-styles.tsx` | 固定卡片网格去掉 `2xl:5`，与主网格一致 |
+| `package.json` | `cf:build/cf:dev/cf:deploy` 全部加 `--dangerouslyUseUnsupportedNextVersion` |
+| `部署.cmd`（新增） | 双击 = 检查登录 → 构建 → 部署 |
+
+### ⚠️ 构建现在必须带兼容开关
+Next 15.5.18 的官方支持期已过（2026-10），新装的 `@opennextjs/cloudflare` 会直接拒绝构建：
+`ERROR Next.js version 15.5.18 is not supported`。加 `--dangerouslyUseUnsupportedNextVersion` 可继续构建（已验证通过）。
+长期方案是升级 Next 16 + OpenNext，但那是另一个工程量。
+
+### 还没做的（等阿晨决定）
+- 后台「首页布局 → 分类展示」把"每类数量"从 5 改成 4（DB 里存的是 5，代码默认值改了不影响已存在的块）
+- 页脚空：`footer` 支持页脚导航菜单 + 备案号，要在后台「外观 → 导航菜单（footer 位置）」和「设置 → 常规 → 备案号」里填
+- 首页内容重复：最新发布 12 条里，ACG游戏 5 条、galgame 5 条几乎都是同一批游戏（整页只有 12 个不同游戏却出现 19 次）

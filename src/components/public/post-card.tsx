@@ -74,7 +74,7 @@ function ArticleCard({ post, href }: { post: PostCardItem; href: string }) {
   return (
     <Link
       href={href}
-      className="group flex min-h-40 overflow-hidden rounded-2xl border border-border/50 bg-card/90 shadow-card-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-card-float"
+      className="group flex h-full min-h-40 overflow-hidden rounded-2xl border border-border/50 bg-card/90 shadow-card-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-card-float"
     >
       {post.coverUrl ? (
         <div className="hidden w-2/5 shrink-0 overflow-hidden bg-muted/40 sm:block">
@@ -126,9 +126,9 @@ function NsfwLockedCard({
   viewer: 'guest' | 'restricted';
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl">
+    <div className="relative h-full overflow-hidden rounded-2xl">
       {/* 底层模糊原图，避免空白；用 select-none + pointer-events-none 阻止误点 */}
-      <div className="pointer-events-none select-none [&_img]:!blur-[24px] [&_img]:!scale-110 [&_*]:!opacity-60">
+      <div className="pointer-events-none h-full select-none [&_img]:!blur-[24px] [&_img]:!scale-110 [&_*]:!opacity-60">
         {inner}
       </div>
       {/* 顶层提示 */}
@@ -173,18 +173,20 @@ function PhotoCard({ post, href }: { post: PostCardItem; href: string }) {
       href={href}
       className="group relative block overflow-hidden rounded-2xl bg-card shadow-card-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-float"
     >
-      {post.coverUrl ? (
-        <MediaImage
-          src={post.coverUrl}
-          alt={post.title}
-          loading="lazy"
-          className="block h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-        />
-      ) : (
-        <div className="grid aspect-[3/4] place-items-center bg-gradient-to-br from-sakura-100 to-fuji-100 dark:from-sumi-700 dark:to-sumi-800">
-          <Images className="h-12 w-12 text-foreground/30" />
-        </div>
-      )}
+      <div className="aspect-[3/4] overflow-hidden">
+        {post.coverUrl ? (
+          <MediaImage
+            src={post.coverUrl}
+            alt={post.title}
+            loading="lazy"
+            className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="grid h-full place-items-center bg-gradient-to-br from-sakura-100 to-fuji-100 dark:from-sumi-700 dark:to-sumi-800">
+            <Images className="h-12 w-12 text-foreground/30" />
+          </div>
+        )}
+      </div>
 
       {/* 右上角：图集张数 */}
       {post.galleryCount > 0 && (
@@ -218,7 +220,7 @@ function PhotoCard({ post, href }: { post: PostCardItem; href: string }) {
 
 function GameCard({ post, href }: { post: PostCardItem; href: string }) {
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <GameResourceCard
         title={post.title}
         coverUrl={post.coverUrl}

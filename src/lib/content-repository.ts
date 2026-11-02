@@ -974,15 +974,22 @@ function normalizePageSize(value: number | undefined): number {
   return integer(value, 'page size', 20, 1, 100);
 }
 
+/**
+ * 公开列表排序。
+ *
+ * 末尾的 tie-break 必须用 numeric_id（自增序号）而不是 post.id（UUID）：
+ * 批量导入/一次性发布的内容 published_at 完全相同，用 UUID 排序等于随机，
+ * 用户看到的就是「最新发布」里顺序乱跳。numeric_id 反映录入先后，新收录的在前。
+ */
 function postSortSql(sort: PublicPostSort | undefined): string {
   switch (sort) {
     case 'OLDEST':
-      return 'post.pinned DESC, COALESCE(post.published_at, post.created_at) ASC, post.id ASC';
+      return 'post.pinned DESC, COALESCE(post.published_at, post.created_at) ASC, COALESCE(post.numeric_id, 0) ASC';
     case 'MOST_COMMENTED':
-      return 'post.pinned DESC, comments_count DESC, COALESCE(post.published_at, post.created_at) DESC, post.id DESC';
+      return 'post.pinned DESC, comments_count DESC, COALESCE(post.published_at, post.created_at) DESC, COALESCE(post.numeric_id, 0) DESC';
     case 'LATEST':
     default:
-      return 'post.pinned DESC, COALESCE(post.published_at, post.created_at) DESC, post.id DESC';
+      return 'post.pinned DESC, COALESCE(post.published_at, post.created_at) DESC, COALESCE(post.numeric_id, 0) DESC';
   }
 }
 

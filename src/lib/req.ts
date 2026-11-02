@@ -13,7 +13,8 @@ export function getClientIp(req: NextRequest | Request): string {
   const cloudflareIp = headers.get('cf-connecting-ip')?.trim();
   if (cloudflareIp) return cloudflareIp;
 
-  if (process.env.TRUST_PROXY_HEADERS === 'true') {
+  // 注意：Next.js typed env 会把该变量收窄成字面量类型，用 String() 避免无意义比较报错
+  if (String(process.env.TRUST_PROXY_HEADERS) === 'true') {
     const xff = headers.get('x-forwarded-for');
     if (xff) {
       const first = xff.split(',')[0]?.trim();

@@ -83,7 +83,7 @@ export function GameResourceCard({
 
   const titleContent = (
     <div className="min-w-0">
-      <h2 className="line-clamp-2 font-display text-base font-semibold leading-snug transition group-hover:text-primary">
+      <h2 className="line-clamp-2 min-h-[2.75rem] font-display text-base font-semibold leading-snug transition group-hover:text-primary">
         {title}
       </h2>
       {identifier !== undefined && (
@@ -209,7 +209,12 @@ function InfoCell({
         <Icon className="h-3 w-3 shrink-0" />
         <span>{label}</span>
       </div>
-      <div className="mt-1 line-clamp-2 text-xs font-medium text-foreground/85">{value}</div>
+      <div
+        className="mt-1 line-clamp-1 text-xs font-medium text-foreground/85"
+        title={typeof value === 'string' ? value : undefined}
+      >
+        {value}
+      </div>
     </div>
   );
 }

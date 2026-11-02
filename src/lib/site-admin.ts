@@ -10,6 +10,7 @@ export interface AdminSiteConfig {
   loginBgUrl: string | null;
   themeColor: string;
   footerText: string | null;
+  customHtml: string | null;
   icp: string | null;
   enableRegister: boolean;
   enableEmailVerify: boolean;
@@ -39,6 +40,7 @@ export interface AdminSiteConfigPatch {
   loginBgUrl?: string | null;
   themeColor?: string;
   footerText?: string | null;
+  customHtml?: string | null;
   icp?: string | null;
   enableRegister?: boolean;
   enableEmailVerify?: boolean;
@@ -64,6 +66,7 @@ interface SiteRow {
   site_subtitle: string;
   theme_color: string;
   footer_html: string | null;
+  custom_html: string | null;
   icp: string | null;
   enable_registration: number;
   require_email_verification: number;
@@ -107,6 +110,7 @@ function mapConfig(row: SiteRow): AdminSiteConfig {
     loginBgUrl: mediaUrl(row.login_background_key, row.login_background_public_url),
     themeColor: row.theme_color,
     footerText: row.footer_html,
+    customHtml: row.custom_html,
     icp: row.icp,
     enableRegister: toBoolean(row.enable_registration),
     enableEmailVerify: toBoolean(row.require_email_verification),
@@ -137,7 +141,7 @@ async function readRow(): Promise<SiteRow> {
   const row = await db
     .prepare(
       `SELECT
-         site.site_name, site.site_subtitle, site.theme_color, site.footer_html, site.icp,
+         site.site_name, site.site_subtitle, site.theme_color, site.footer_html, site.custom_html, site.icp,
          site.enable_registration, site.require_email_verification,
          site.enable_email_code_login,
          site.enable_friend_apply, site.friend_apply_notice,
@@ -191,6 +195,7 @@ export async function updateAdminSiteConfig(patch: AdminSiteConfigPatch): Promis
   if (patch.siteSubtitle !== undefined) assign('site_subtitle', patch.siteSubtitle);
   if (patch.themeColor !== undefined) assign('theme_color', patch.themeColor);
   if (patch.footerText !== undefined) assign('footer_html', patch.footerText);
+  if (patch.customHtml !== undefined) assign('custom_html', patch.customHtml);
   if (patch.icp !== undefined) assign('icp', patch.icp);
   if (patch.enableRegister !== undefined)
     assign('enable_registration', patch.enableRegister ? 1 : 0);

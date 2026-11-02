@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, UserPlus } from 'lucide-react';
@@ -21,6 +21,14 @@ export function RegisterForm({ needEmailVerify }: { needEmailVerify: boolean }) 
   const [submitting, setSubmitting] = useState(false);
   const [sending, setSending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  // 发码倒计时定时器：组件卸载时清理
+  const cooldownTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (cooldownTimer.current !== null) window.clearInterval(cooldownTimer.current);
+    },
+    [],
+  );
 
   async function sendCode() {
     if (!email.trim()) {
@@ -41,6 +49,7 @@ export function RegisterForm({ needEmailVerify }: { needEmailVerify: boolean }) 
           return current - 1;
         });
       }, 1000);
+      cooldownTimer.current = timer;
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : '发送失败');
     } finally {

@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "galgame-vip-workers",
+  "main": "worker.ts",
+  "compatibility_date": "2026-08-18",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  // 正式域名写在配置里：从 Git 自动部署时（Workers Builds）也会绑定，不会掉域名
+  "routes": [{ "pattern": "steam.hoarfall.com", "custom_domain": true }],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "galgame-vip",
+      "database_id": "e9778863-f528-499b-9270-d8898a9405f1"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "galgame-vip-media"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "APP_CACHE",
+      "id": "7df4bcda711f4f47972e1a1140ae9bf2"
+    }
+  ],
+  "account_id": "55278a58b4e303560f18632f07bbc1a3",
+  "vars": {
+    "SITE_URL": "https://steam.hoarfall.com",
+    "NEXT_PUBLIC_SITE_URL": "https://steam.hoarfall.com",
+    "NEXT_TELEMETRY_DISABLED": "1",
+    "TRUST_PROXY_HEADERS": "false"
+  }
+}

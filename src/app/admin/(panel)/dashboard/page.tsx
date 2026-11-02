@@ -101,7 +101,7 @@ export default async function DashboardPage() {
             <Empty>暂无文章，开始创建第一篇内容。</Empty>
           ) : (
             <ul className="divide-y divide-border/40">
-              {dashboard.recentPosts.map((post) => (
+              {dashboard.recentPosts.map((post: { id: string; title: string; type: string; status: string }) => (
                 <li key={post.id}>
                   <Link
                     href={`/admin/posts/${post.id}/edit`}

@@ -38,13 +38,14 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
-        crypto.randomUUID(),
-        input.reason?.trim() || null,
-        ip,
-        getUserAgent(req),
-        now,
-        now,
-        link.id,
+        crypto.randomUUID(), // id
+        link.id, // link_id
+        link.post_id, // post_id
+        input.reason?.trim() || null, // reason
+        ip, // ip
+        getUserAgent(req), // user_agent
+        now, // created_at
+        now, // updated_at
       )
       .run();
     return ok({ recorded: true, duplicate: false });

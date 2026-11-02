@@ -313,6 +313,7 @@ export const siteConfigUpdateSchema = z.object({
   loginBgUrl: z.string().max(1024).nullable().optional(),
   themeColor: z.string().max(20).optional(),
   footerText: z.string().max(2000).nullable().optional(),
+  customHtml: z.string().max(20000).nullable().optional(),
   icp: z.string().max(100).nullable().optional(),
   enableRegister: z.boolean().optional(),
   enableEmailVerify: z.boolean().optional(),

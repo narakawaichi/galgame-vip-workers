@@ -11,9 +11,11 @@ node_modules
 /.next/
 /out/
 
-# Cloudflare production configuration is machine/account specific. Keep the
-# sanitized wrangler.example.jsonc in version control instead.
-/wrangler.jsonc
+# wrangler.jsonc 现在要进仓库：Cloudflare Workers Builds 从 Git 构建时必须读它。
+# 里面只有 account_id / D1 ID / KV ID（不是密钥），密钥仍然只在 wrangler secret 里。
+# 如果以后要把仓库改成公开，先把这些 ID 换成占位符或删掉。
+# wrangler.example.jsonc 继续保留作为模板。
+
 
 # production
 /build

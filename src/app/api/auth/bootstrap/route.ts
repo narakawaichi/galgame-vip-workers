@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
       )
       .run();
 
-    if (created.meta.changes !== 1) {
+    if ((created.meta.changes ?? 0) === 0) {
       return err('ALREADY_INITIALIZED', '站点已初始化，不能再创建首位管理员', 409);
     }
 

@@ -114,3 +114,14 @@
     @apply flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 transition-colors hover:bg-muted/50;
   }
 }
+
+/*
+ * 详情页（post/[id]）内容收窄到 1200px：
+ * 只作用于带 .post-page 的页面内部 container。
+ * 菜单（Header）与页尾（Footer）在 SiteShell 外层、不在 .post-page 内，天然隔离不受影响。
+ * 想调整宽度改下面的 1200px 即可。
+ */
+.post-page .container {
+  max-width: 1200px !important;
+}
+

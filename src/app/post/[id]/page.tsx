@@ -116,6 +116,7 @@ export default async function PostDetailPage(props: { params: Promise<{ id: stri
   if (post.type === 'GAME') {
     return (
       <SiteShell>
+        <div className="post-page">
         {post.game ? (
           <SteamLayout
             title={post.title}
@@ -199,6 +200,7 @@ export default async function PostDetailPage(props: { params: Promise<{ id: stri
             needLogin={site.commentNeedLogin}
           />
         </div>
+        </div>
       </SiteShell>
     );
   }
@@ -208,6 +210,7 @@ export default async function PostDetailPage(props: { params: Promise<{ id: stri
   if (post.type === 'ARTICLE') {
     return (
       <SiteShell>
+        <div className="post-page">
         <PageHero
           eyebrow={post.category ? `ARTICLE · ${post.category.name}` : 'ARTICLE · 文章'}
           icon={<FileText className="h-3.5 w-3.5" />}
@@ -272,6 +275,7 @@ export default async function PostDetailPage(props: { params: Promise<{ id: stri
             />
           </div>
         </article>
+        </div>
       </SiteShell>
     );
   }
@@ -308,7 +312,7 @@ export default async function PostDetailPage(props: { params: Promise<{ id: stri
 
   return (
     <SiteShell>
-      <div className="relative isolate overflow-hidden">
+      <div className="post-page relative isolate overflow-hidden">
         {/* 文章自己的首图优先作为背景，和 GAME 的 Steam hero 保持同一层级。 */}
         {heroBg && (
           <>
