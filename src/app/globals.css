@@ -116,11 +116,21 @@
 }
 
 /*
- * 详情页（post/[id]）内容收窄到 1200px：
- * 只作用于带 .post-page 的页面内部 container。
- * 菜单（Header）与页尾（Footer）在 SiteShell 外层、不在 .post-page 内，天然隔离不受影响。
- * 想调整宽度改下面的 1200px 即可。
+ * 全站正文宽度统一 1200px（2026-11-02 阿晨要求：所有页面跟文章详情页一样宽）
+ *
+ * 作用范围：只命中 <main> 里的 .container。
+ *   - 菜单（Header）和页尾（Footer）在 SiteShell 里是 main 的兄弟节点，不受影响，
+ *     和文章详情页现在的观感完全一致（页头页尾宽、正文 1200 居中）。
+ *   - 只调宽度：改下面这一个数字即可（比如 1280 会更松一点）。
+ *
+ * 注意：容器变窄后卡片网格改成最多 3 列（见 masonry-grid.tsx），
+ *       否则 1200 / 4 列 = 282px，封面和标题都会被压得太窄。
  */
+main .container {
+  max-width: 1200px !important;
+}
+
+/* 兼容：文章详情页的 .post-page 标记继续保留（现在和全局规则同一个宽度） */
 .post-page .container {
   max-width: 1200px !important;
 }

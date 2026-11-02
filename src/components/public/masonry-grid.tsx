@@ -12,8 +12,9 @@ import { cn } from '@/lib/utils';
  * 卡片内部（GameResourceCard / ArticleCard）用 flex + mt-auto 把按钮压到底部，
  * 因此任何组合下视觉都是齐的。
  *
- * 列数：手机 1 / sm 2 / lg 3 / xl 及以上 4。桌面最多 4 列是有意的——
- * 4 列时封面比例（16/7）和标题两行都能完整显示；5 列会把卡片压到 300px 以下。
+ * 列数：手机 1 / sm 2 / lg 及以上 3。桌面最多 3 列是有意的——
+ * 正文宽度全站统一成 1200px 之后，4 列只剩 282px，封面和标题都会被压扁；
+ * 3 列约 382px，和 Steam 商店的卡片观感接近。想改列数改下面这行。
  */
 export function MasonryGrid({
   children,
@@ -25,7 +26,7 @@ export function MasonryGrid({
   return (
     <div
       className={cn(
-        'grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+        'grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3',
         className,
       )}
     >

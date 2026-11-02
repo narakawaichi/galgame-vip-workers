@@ -156,3 +156,11 @@ Next 15.5.18 的官方支持期已过（2026-10），新装的 `@opennextjs/clou
 ### 注意
 - CI 只负责构建+部署，**不会跑 D1 迁移**。以后加迁移要手动 `npm run db:apply:remote`。
 - 本机 `npm ci --dry-run` 已验证锁文件与 package.json 同步（exit 0）。
+
+### 2026-11-02 全站正文宽度统一 1200
+- 阿晨原话：「把其他页面的宽度都和文章页的宽度调为一致」。
+- 做法：`globals.css` 里把原来的 `.post-page .container` 提升为全局 `main .container { max-width: 1200px }`。
+  **只命中 main 内部**，页头页尾仍是原来的宽（和文章页现在的观感一致）。
+- 连带：正文变窄后卡片网格从「最多 4 列」改成「最多 3 列」（`masonry-grid.tsx`），
+  否则 1200 / 4 = 282px 会把封面压扁。3 列约 379px。
+- 想改宽度只改 `globals.css` 那一个数字；改列数只改 `masonry-grid.tsx` 那一行。
