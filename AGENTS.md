@@ -123,3 +123,36 @@ Next 15.5.18 的官方支持期已过（2026-10），新装的 `@opennextjs/clou
 - 后台「首页布局 → 分类展示」把"每类数量"从 5 改成 4（DB 里存的是 5，代码默认值改了不影响已存在的块）
 - 页脚空：`footer` 支持页脚导航菜单 + 备案号，要在后台「外观 → 导航菜单（footer 位置）」和「设置 → 常规 → 备案号」里填
 - 首页内容重复：最新发布 12 条里，ACG游戏 5 条、galgame 5 条几乎都是同一批游戏（整页只有 12 个不同游戏却出现 19 次）
+
+
+---
+
+## 2026-11-02 代码已进自己的仓库 + 准备走 Cloudflare Git 自动部署
+
+### 仓库
+- **https://github.com/narakawaichi/galgame-vip-workers**（**私有**，main 分支）
+- 本地 remote：`origin` = 自己的仓库；`upstream` = DearLicy 原版（只读参考）
+- GitHub 身份：本机 Git Credential Manager 里存着 `narakawaichi` 的 OAuth token（`gho_…`，scope: gist/repo/workflow）。
+  **不要把这个 token 打印出来**，需要调用 API 时用 `git credential fill` 现取。
+
+### 为了让 Cloudflare 能直接构建，特意改了三处
+1. `wrangler.jsonc` 从 .gitignore 里放出来 → 进仓库（Workers Builds 必须读它）。里面只有 account_id / D1 ID / KV ID，**不是密钥**。
+   ⚠️ 因此**不要把仓库改成公开**；要公开先把这些 ID 换占位符。
+2. 删掉 `pnpm-lock.yaml` / `pnpm-workspace.yaml`，去掉 `package.json` 的 `packageManager` 字段 → 全项目统一走 npm
+   （本机 pnpm 的 safe-delete 在 Windows 上必炸；而且 pnpm-workspace.yaml 里 `allowBuilds` 是占位文字，CI 的 pnpm install 会直接失败）。
+3. `wrangler.jsonc` 里显式声明 `routes: [{ pattern: "steam.hoarfall.com", custom_domain: true }]`，
+   这样从 Git 部署时域名不会掉。
+
+### Cloudflare 里的接法（Workers Builds，不是 Pages）
+- 位置：Workers & Pages → 选**已存在的** `galgame-vip-workers` → Settings → Build → 连接 Git 仓库
+  （**不要用“创建项目/导入仓库”，那会新建一个 Worker，域名要重新绑**）
+- 仓库 `narakawaichi/galgame-vip-workers`，分支 `main`，根目录留空
+- 构建命令：`npm run cf:build`
+- 部署命令：`npx wrangler deploy`
+- 可选环境变量：`NODE_VERSION=22`
+- Worker 上已有的 secrets（`SHIORI_JWT_SECRET` / `SHIORI_KMS_KEY`）重新部署不会丢
+- 首次构建约 5–8 分钟（npm ci + next build + open-next）
+
+### 注意
+- CI 只负责构建+部署，**不会跑 D1 迁移**。以后加迁移要手动 `npm run db:apply:remote`。
+- 本机 `npm ci --dry-run` 已验证锁文件与 package.json 同步（exit 0）。
